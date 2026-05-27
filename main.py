@@ -6,6 +6,8 @@ from socket import socket, error
 from threading import Thread
 from cliente import Cliente,Cuadro
 from settings import *
+from estadisticas import ranking, probabilidad_ganar, historial_jugador
+from recomendacion import obtener_recomendacion
 
 
 nickname_regex = r'[a-zA-Z0-9]'
@@ -104,6 +106,7 @@ def juego():
     intro_render = base_font.render('', True, NEGRO)
     jugadores_render = base_font.render('Jugadores', True, NEGRO)
     pantalla = pygame.display.set_mode([ANCHO, ALTO])
+    pygame.display.set_caption("Parchis3")
 
     #--------------
     fin = False
@@ -292,7 +295,7 @@ def juego():
             break
         #----------------------- Inicio de la partida -------------------------#
         pantalla = pygame.display.set_mode([ANCHO, ALTO])
-        pygame.display.set_caption("Parchese Pues Paaaaaaaaaaaaaaa...")
+        pygame.display.set_caption("Parchis3 - UTP")
 
         font_jugadores = pygame.font.SysFont('arial', 20)
         nombres_render = []
@@ -321,6 +324,11 @@ def juego():
                     cliente.socket.close()
                     sys.exit()
                 if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_r and cliente.turno == 'Tú':
+                        # Tecla R: pedir recomendación de IA
+                        jugador_actual = cliente.jugadores[cliente.index_jugador]
+                        cliente.recomendacion = obtener_recomendacion(
+                            cliente.dados, jugador_actual, cliente.jugadores)
                     if event.key == pygame.K_l and len(cliente.list_aux) == 0:
                         if cliente.turno == 'Tú':
                             cliente.Actualizar_dados()
@@ -375,6 +383,20 @@ def juego():
             fuente = pygame.font.SysFont('arial', 20)
             Mensaje = fuente.render(Mensaje, True, (0, 0, 0))
             pantalla.blit(Mensaje, (550,150))
+
+            # Mostrar recomendación de IA (tecla R)
+            if cliente.recomendacion and cliente.turno == 'Tú':
+                rec = cliente.recomendacion
+                fuente_rec = pygame.font.SysFont('arial', 17)
+                lbl = fuente_rec.render('IA Recomienda (R):', True, (0,180,0))
+                pantalla.blit(lbl, (530, 370))
+                rec_txt1 = f'Ficha {rec["ficha"]} → {rec["movimiento"]} casillas'
+                rec_txt2 = rec.get('justificacion','')[:55]
+                r1 = fuente_rec.render(rec_txt1, True, (0,150,0))
+                r2 = fuente_rec.render(rec_txt2, True, (80,80,80))
+                pantalla.blit(r1, (530, 390))
+                pantalla.blit(r2, (530, 410))
+
             pygame.display.flip()
             #fps.tick(60)      
 
@@ -394,7 +416,7 @@ def juego():
             cliente.inicia = False
             
         pantalla = pygame.display.set_mode([ANCHO, ALTO])
-        pygame.display.set_caption("Parchis")
+        pygame.display.set_caption("Parchis3")
         #captura = pygame.image.load('screenshot.jpg')
         continua = False
 
