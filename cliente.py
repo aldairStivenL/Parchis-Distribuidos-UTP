@@ -1,8 +1,6 @@
 import pygame
 import random
 import json
-from berkeley_sync import BerkeleyCliente
-from recomendacion import obtener_recomendacion
 #from settings import casillas, casas, carcel_fichas, final_fichas, BORDE_COLOR, colores_parques
 from settings import *
 
@@ -36,10 +34,6 @@ class Cliente:
         self.primero = False
         self.colores_disponibles = None
         self.movimientos=[]
-        # Sincronización Berkeley
-        self.berkeley = BerkeleyCliente()
-        # Última recomendación de IA
-        self.recomendacion = None
     
 
 
@@ -87,14 +81,6 @@ class Cliente:
                 contenido = mensaje['contenido']
 
                 # -------------- Respuestas del servidor para la pantalla de inicio -------------------#
-                # --- Manejo de mensajes Berkeley ---
-                if tipo == 'sync_solicitud':
-                    self.berkeley.responder_solicitud(self.enviar)
-                    continue
-                elif tipo == 'sync_delta':
-                    self.berkeley.aplicar_delta(contenido)
-                    continue
-                # -----------------------------------
                 if not self.inicia:
                     if tipo == 'registro':
                         self.jugadores.append(contenido)

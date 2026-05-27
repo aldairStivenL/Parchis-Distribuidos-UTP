@@ -1,5 +1,3 @@
-from berkeley_sync import BerkeleyMaestro
-from estadisticas import registrar_partida
 import random
 import json
 from settings import *
@@ -214,14 +212,6 @@ class Cliente(Thread):
                                     break
                         
                             if inicia:
-                                # --- Sincronización Berkeley al iniciar partida ---
-                                clientes_registrados = [c for c in clientes if c.registrado]
-                                try:
-                                    berkeley = BerkeleyMaestro(clientes_registrados)
-                                    Thread(target=berkeley.sincronizar, daemon=True).start()
-                                except Exception as _be:
-                                    print(f'[Berkeley] Error: {_be}')
-                                # --------------------------------------------------
                                 jugador = random.choice(jugadores)
                                 pos_turno = jugadores.index(jugador)
                                 turno = jugador['nombre']
@@ -481,13 +471,6 @@ class Cliente(Thread):
                                 
                                 break
                         if ganador:
-                            # --- Registrar estadisticas ---
-                            nombres_partida = [j['nombre'] for j in jugadores]
-                            try:
-                                registrar_partida(nombre, nombres_partida)
-                            except Exception as _e:
-                                print(f'[Stats] Error: {_e}')
-                            # ------------------------------
                             self.broadcast(mensaje, comodin=True)
                             for cliente in clientes:
                                 if cliente.registrado:
